@@ -24,6 +24,7 @@ RSpec.describe AssociatedUsersController, type: :controller do
 
   before :each do
     log_in_dashboard_identity(obj: logged_in_user)
+    allow(logged_in_user).to receive(:can_edit_service_request?).and_return(true)
   end
 
   describe '#destroy' do

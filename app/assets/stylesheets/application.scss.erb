@@ -67,3 +67,9 @@
 @import 'surveyor/responses';
 
 @import 'dashboard/messages';
+
+/// Site Specific Customization Stylesheet ////
+/// requires .env variables ENABLE_CUSTOM_CSS and CUSTOM_CSS_FILENAME ///
+<% if ENV.fetch('ENABLE_CUSTOM_CSS', false) == 'true' %>
+  @import "site_specific/<%= ENV.fetch('CUSTOM_CSS_FILENAME') %>";
+<% end %>

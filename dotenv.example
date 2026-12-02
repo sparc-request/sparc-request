@@ -33,3 +33,6 @@ EXCEPTION_SENDER_ADDRESS=
 EXCEPTION_RECIPIENTS=
 # Number of dealyed_job worker processes
 DJ_WORKERS=4
+# Custom CSS, do not include filename extension, assumes .scss
+ENABLE_CUSTOM_CSS=true
+CUSTOM_CSS_FILENAME=custom_css_filename

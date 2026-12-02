@@ -90,15 +90,6 @@ habitat/*/results
 # Pretty sure you don't want vagrant box in git
 .vagrant
 
-
-
-
-
-
-
-
-
-
 /node_modules
 /yarn-error.log
 
@@ -113,3 +104,6 @@ yarn-debug.log*
 .byebug_history
 .vscode/
 config/initializers/rack_profiler.rb
+
+# don't include site specific custom CSS
+app/assets/stylesheets/site_specific/*

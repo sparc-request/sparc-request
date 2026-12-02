@@ -23,6 +23,10 @@ require 'rails_helper'
 RSpec.describe FormsController, type: :controller do
   let!(:logged_in_user) { create(:identity) }
 
+  before :each do
+    log_in_dashboard_identity(obj: logged_in_user)
+  end
+
   context '#index' do
     context "params[:complete] == 'false'" do
       it 'should assign @forms to the service request\'s associated forms' do
@@ -33,6 +37,7 @@ RSpec.describe FormsController, type: :controller do
         form      = create(:form, surveyable: org)
 
         get :index, params: {
+          srid: sr.id,
           service_request_id: sr.id,
           complete: 'false'
         }, xhr: true

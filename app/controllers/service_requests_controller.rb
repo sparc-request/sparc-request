@@ -316,4 +316,8 @@ class ServiceRequestsController < ApplicationController
       end
     end
   end
+
+  def allow_unauthenticated_catalog_access?
+    action_name.in?(%w[add_service remove_service])
+  end
 end

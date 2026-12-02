@@ -20,10 +20,18 @@
 
 class ProtocolsController < ApplicationController
   include ProtocolsControllerShared
+  include ProtocolAuthorization
 
-  before_action :initialize_service_request,  only: [:show, :new, :create, :edit, :update, :update_protocol_type]
-  before_action :authorize_identity,          only: [:show, :new, :create, :edit, :update, :update_protocol_type]
-  before_action :find_protocol,               only: [:show, :edit, :update, :edit_billing, :update_billing]
+  before_action :authenticate_identity!
+  before_action :initialize_service_request, only: [:show, :new, :create, :edit, :update, :update_protocol_type]
+  before_action :authorize_identity,         only: [:show, :new, :create, :edit, :update, :update_protocol_type]
+
+  before_action :find_protocol,              only: [:show, :edit, :update, :update_protocol_type, :edit_billing, :update_billing, :update_additional_funding_sources, :approve_epic_rights, :push_to_epic, :push_to_epic_status]
+  before_action :find_admin_for_protocol,    only: [:show, :edit, :update, :update_protocol_type, :edit_billing, :update_billing, :update_additional_funding_sources, :approve_epic_rights, :push_to_epic, :push_to_epic_status]
+
+  before_action :protocol_authorizer_view,   only: [:show, :push_to_epic_status]
+  before_action :protocol_authorizer_edit,   only: [:edit, :update, :update_protocol_type, :edit_billing, :update_billing, :update_additional_funding_sources]
+  before_action :authorize_epic_action,      only: [:approve_epic_rights, :push_to_epic]
 
   def show
     respond_to :js
@@ -127,6 +135,10 @@ class ProtocolsController < ApplicationController
     if protocol_params[:research_master_id]
       if params[:protocol_id].present?
         @protocol = Protocol.find(params[:protocol_id])
+        find_admin_for_protocol
+        protocol_authorizer_edit
+        return if performed?
+
         @protocol.assign_attributes(protocol_params)
       else
         @protocol = Protocol.new(protocol_params)

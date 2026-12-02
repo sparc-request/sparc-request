@@ -19,6 +19,8 @@
 # TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 class Dashboard::BaseController < ApplicationController
+  include ProtocolAuthorization
+  
   layout 'dashboard/application'
   protect_from_forgery
 
@@ -39,35 +41,6 @@ class Dashboard::BaseController < ApplicationController
   def establish_breadcrumber
     if !session[:breadcrumbs] || session[:breadcrumbs].class.name != 'Dashboard::Breadcrumber'
       session[:breadcrumbs] = Dashboard::Breadcrumber.new
-    end
-  end
-
-  def find_admin_for_protocol
-    if current_user.super_users.exists?(access_empty_protocols: true) && @protocol.sub_service_requests.empty?
-      @admin = true
-    else
-      @admin = Protocol.for_admin(current_user.id).include?(@protocol)
-    end
-  end
-
-  def protocol_authorizer_view
-    @authorization      = ProtocolAuthorizer.new(@protocol, current_user)
-    @permission_to_view = @permission_to_view.nil? ? @authorization.can_view? : @permission_to_view
-    @permission_to_edit = @permission_to_edit.nil? ? @authorization.can_edit? : @permission_to_edit
-
-    # Admins should be able to view too
-    unless @permission_to_view || @admin
-      authorization_error('You are not allowed to access this protocol.')
-    end
-  end
-
-  def protocol_authorizer_edit
-    @authorization      = ProtocolAuthorizer.new(@protocol, current_user)
-    @permission_to_view = @permission_to_view.nil? ? @authorization.can_view? : @permission_to_view
-    @permission_to_edit = @permission_to_edit.nil? ? @authorization.can_edit? : @permission_to_edit
-
-    unless @permission_to_edit || @admin
-      authorization_error('You are not allowed to edit this protocol.')
     end
   end
 

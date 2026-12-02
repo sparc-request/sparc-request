@@ -10,12 +10,12 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         rspec_files:
-          - "spec/api spec/extensions spec/jobs spec/helpers spec/mailers spec/lib spec/models spec/views spec/controllers"
+          - "spec/api spec/extensions spec/jobs spec/helpers spec/mailers spec/lib spec/models spec/views spec/controllers spec/requests/security"
           - "spec/features/dashboard spec/features/surveyor"
           - "spec/features/proper spec/features/catalog_manager"
 
@@ -73,7 +73,7 @@ jobs:
       - name: Install system dependencies and start Xvfb
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb mysql-client libcurl4-openssl-dev
+          sudo apt-get install -y xvfb libcurl4-openssl-dev
           Xvfb :99 -screen 0 1024x768x24 &
 
       # sparc proper context to start

@@ -41,12 +41,23 @@ RSpec.describe ApplicationController, type: :controller do
       end
 
       context 'JS request sent from the catalog' do
-        it 'should permit' do
+        it 'should permit when the controller allows unauthenticated catalog access' do
+          sr = build(:service_request, status: 'first_draft')
+          controller.instance_variable_set(:@service_request, sr)
+          allow(controller).to receive(:allow_unauthenticated_catalog_access?).and_return(true)
+          allow(controller).to receive_message_chain(:request, :referrer).and_return('/service_request/catalog')
+          allow(controller).to receive_message_chain(:request, :format, :js?).and_return(true)
+          expect(controller).to_not receive(:authorization_error)
+          controller.send(:authorize_identity)
+        end
+
+        it 'should not permit by default' do
           sr = build(:service_request, status: 'first_draft')
           controller.instance_variable_set(:@service_request, sr)
           allow(controller).to receive_message_chain(:request, :referrer).and_return('/service_request/catalog')
           allow(controller).to receive_message_chain(:request, :format, :js?).and_return(true)
-          expect(controller).to_not receive(:authorization_error)
+          allow(controller).to receive(:identity_signed_in?).and_return(true)
+          expect(controller).to receive(:authorization_error)
           controller.send(:authorize_identity)
         end
       end

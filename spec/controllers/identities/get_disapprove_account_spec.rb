@@ -23,6 +23,13 @@ require 'rails_helper'
 RSpec.describe IdentitiesController do
   stub_controller
 
+  let!(:site_admin) { create(:identity) }
+
+  before(:each) do 
+    allow(controller).to receive(:current_user).and_return(site_admin)
+    allow(site_admin).to receive(:is_site_admin?).and_return(true)
+  end 
+
   describe '#disapprove_account' do
     context 'account not already disapproved' do
       it 'should update and email' do

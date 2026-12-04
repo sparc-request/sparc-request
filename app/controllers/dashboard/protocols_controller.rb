@@ -80,10 +80,16 @@ class Dashboard::ProtocolsController < Dashboard::BaseController
         @protocol_filters = ProtocolFilter.latest_for_user(current_user.id, ProtocolFilter::MAX_FILTERS)
       }
       format.json {
+        limit = params[:limit].present? ? params[:limit].to_i.clamp(1, 100) : 25
+
         @protocol_count = @filterrific.find.length
-        @protocols      = @filterrific.find.includes(:primary_pi, :principal_investigators, :sub_service_requests, :protocol_merges).sorted(params[:sort], params[:order]).limit(params[:limit]).offset(params[:offset])
+        @protocols      = @filterrific.find.includes(:primary_pi, :principal_investigators, :sub_service_requests, :protocol_merges).sorted(params[:sort], params[:order]).limit(limit).offset(params[:offset])
       }
       format.csv {
+        if @existing_request.present? && !@admin && !current_user.is_site_admin?
+          head :forbidden and return
+        end
+
         @protocols = @filterrific.find.includes(:principal_investigators, :sub_service_requests).sorted(params[:sort], params[:order])
 
         send_data Protocol.to_csv(@protocols), filename: "sparcrequest_protocols.csv"
@@ -265,7 +271,6 @@ class Dashboard::ProtocolsController < Dashboard::BaseController
       :search_name,
       :show_archived,
       :admin_filter,
-      :search_query,
       :reset_filterrific,
       search_query: [:search_drop, :search_text, :merged_id],
       with_organization: [],

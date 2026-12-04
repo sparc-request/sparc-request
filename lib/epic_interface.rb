@@ -133,14 +133,9 @@ class EpicInterface
 
     @logger.info "\nSOAP Action: #{action} ---------- Timestamp: #{DateTime.now.to_formatted_s(:long)}"
     begin
-      Rails.logger.info "#"*50
-      o = @client.operation(action)
-      xml = o.build(message: message)
-      Rails.logger.info xml.pretty
-      Rails.logger.info "#"*50
-      #return @client.call(
-      #    action,
-      #    message: message)
+      return @client.call(
+          action,
+          message: message)
     rescue Savon::Error => error
       raise Error.new(error.to_s)
     end

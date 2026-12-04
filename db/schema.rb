@@ -10,8 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.0].define(version: 2026_10_25_162517) do
-  create_table "active_storage_attachments", charset: "utf8mb3", collation: "utf8mb3_bin", force: :cascade do |t|
+ActiveRecord::Schema[7.0].define(version: 2026_12_04_170727) do
+  create_table "active_storage_attachments", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
     t.bigint "record_id", null: false
@@ -21,7 +21,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_25_162517) do
     t.index ["record_type", "record_id", "name", "blob_id"], name: "index_active_storage_attachments_uniqueness", unique: true
   end
 
-  create_table "active_storage_blobs", charset: "utf8mb3", collation: "utf8mb3_bin", force: :cascade do |t|
+  create_table "active_storage_blobs", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.string "key", null: false
     t.string "filename", null: false
     t.string "content_type"
@@ -33,7 +33,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_25_162517) do
     t.index ["key"], name: "index_active_storage_blobs_on_key", unique: true
   end
 
-  create_table "active_storage_variant_records", charset: "utf8mb3", force: :cascade do |t|
+  create_table "active_storage_variant_records", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
@@ -137,12 +137,12 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_25_162517) do
     t.index ["survey_id"], name: "index_associated_surveys_on_survey_id"
   end
 
-  create_table "audits", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
-    t.bigint "auditable_id"
+  create_table "audits", charset: "utf8mb3", force: :cascade do |t|
+    t.integer "auditable_id"
     t.string "auditable_type"
-    t.bigint "associated_id"
+    t.integer "associated_id"
     t.string "associated_type"
-    t.bigint "user_id"
+    t.integer "user_id"
     t.string "user_type"
     t.string "username"
     t.string "action"
@@ -199,7 +199,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_25_162517) do
     t.index ["organization_id"], name: "index_clinical_providers_on_organization_id"
   end
 
-  create_table "column_preferences", charset: "utf8mb3", force: :cascade do |t|
+  create_table "column_preferences", charset: "utf8mb3", collation: "utf8mb3_bin", force: :cascade do |t|
     t.bigint "identity_id"
     t.string "table_id"
     t.text "column_preferences"
@@ -1169,7 +1169,7 @@ ActiveRecord::Schema[7.0].define(version: 2026_10_25_162517) do
     t.index ["name"], name: "index_tags_on_name", unique: true
   end
 
-  create_table "time_tracking_managers", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+  create_table "time_tracking_managers", charset: "utf8mb3", collation: "utf8mb3_unicode_ci", force: :cascade do |t|
     t.bigint "identity_id"
     t.bigint "organization_id"
     t.datetime "created_at", null: false

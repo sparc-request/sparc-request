@@ -67,6 +67,7 @@ class EpicInterface
     # RetrieveProtocolDefResponse tag and to force it to set an xmlns
     # attribute (ensuring that all the children of the
     # RetrieveProtocolDefResponse element are in the right namespace).
+
     @client = Savon.client(
         log: true,
         logger: @logger,
@@ -82,6 +83,42 @@ class EpicInterface
         namespaces: {
           'xmlns:wsa' => 'http://www.w3.org/2005/08/addressing',
         })
+    
+    # Only need this if we have epic_authentication set in the settings.
+    # If this is set to true, .env variables for EPIC_AUTH_USERNAME and EPIC_AUTH_PASSWORD should exist.
+
+    if Setting.get_value('epic_authentication')
+      username = ENV.fetch('EPIC_AUTH_USERNAME')
+      password = ENV.fetch('EPIC_AUTH_PASSWORD')
+
+      nonce    = Base64.strict_encode64(SecureRandom.random_bytes(16))
+      created  = Time.now.utc.strftime("%Y-%m-%dT%H:%M:%S.%LZ")
+      token_id = "UsernameToken-#{SecureRandom.hex(20).upcase}"
+
+      wsse_header = {
+        "wsse:Security" => {
+          "@env:mustUnderstand" => "1",
+          "@xmlns:wsse" => "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd",
+          "@xmlns:wsu"  => "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd",
+          "wsse:UsernameToken" => {
+            "@wsu:Id" => token_id,
+            "wsse:Username" => username,
+            "wsse:Password" => {
+              "@Type"     => "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-username-token-profile-1.0#PasswordText",
+              :content!   => password 
+            },
+            "wsse:Nonce" => {
+              "@EncodingType" => "http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-soap-message-security-1.0#Base64Binary",
+              :content!       => nonce
+            },
+            "wsu:Created" => created
+          }
+        }
+      }
+
+      @client.globals[:soap_header] ||= {}
+      @client.globals[:soap_header].merge! wsse_header
+    end
   end
 
   # Send the given SOAP action to the server along with the given
@@ -96,9 +133,14 @@ class EpicInterface
 
     @logger.info "\nSOAP Action: #{action} ---------- Timestamp: #{DateTime.now.to_formatted_s(:long)}"
     begin
-      return @client.call(
-          action,
-          message: message)
+      Rails.logger.info "#"*50
+      o = @client.operation(action)
+      xml = o.build(message: message)
+      Rails.logger.info xml.pretty
+      Rails.logger.info "#"*50
+      #return @client.call(
+      #    action,
+      #    message: message)
     rescue Savon::Error => error
       raise Error.new(error.to_s)
     end

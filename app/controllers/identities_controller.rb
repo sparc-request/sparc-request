@@ -19,6 +19,7 @@
 
 class IdentitiesController < ApplicationController
   before_action :authenticate_identity!
+  before_action :authorize_site_admin, only: [:approve_account, :disapprove_account]
   before_action :find_identity, except: [:save_column_preferences, :fetch_column_preferences]
 
   def approve_account

@@ -86,7 +86,7 @@ class Dashboard::ProtocolsController < Dashboard::BaseController
         @protocols      = @filterrific.find.includes(:primary_pi, :principal_investigators, :sub_service_requests, :protocol_merges).sorted(params[:sort], params[:order]).limit(limit).offset(params[:offset])
       }
       format.csv {
-        if @existing_request.present? && !@admin && !current_user.is_site_admin?
+        if (@existing_request.present? || @filterrific.admin_filter == 'for_all') && !@admin && !current_user.is_site_admin?
           head :forbidden and return
         end
 

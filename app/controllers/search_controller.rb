@@ -158,4 +158,8 @@ class SearchController < ApplicationController
       breadcrumb.join.html_safe
     end
   end
+
+  def allow_unauthenticated_catalog_access?
+    action_name.in?(%w[services])
+  end
 end

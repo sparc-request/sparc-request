@@ -25,10 +25,15 @@ module ProtocolsControllerShared
    before_action -> { @action_name = action_name }, only: [:new, :edit]
   end
 
+  ALLOWED_PROTOCOL_TYPES = { 'study' => Study, 'project' => Project }.freeze
+
   def new
     respond_to :html
 
-    @protocol = params[:type].capitalize.constantize.new
+    protocol_class = ALLOWED_PROTOCOL_TYPES[params[:type].to_s.downcase]
+    return head(:bad_request) unless protocol_class
+
+    @protocol = protocol_class.new
     @protocol.populate_for_edit
   end
 

@@ -178,10 +178,16 @@ class ApplicationController < ActionController::Base
     end
   end
 
-  def authorize_identity
-    # If the request is in first_draft status
+  def allow_unauthenticated_catalog_access?
+    false
+  end
 
-    if @service_request.status == 'first_draft' && (action_name == 'catalog' || (helpers.request_referrer_action == 'catalog' && (request.format.js? || request.format.json?)))
+  def authorize_identity
+    if @service_request.status == 'first_draft' &&
+       (action_name == 'catalog' ||
+        (allow_unauthenticated_catalog_access? &&
+         helpers.request_referrer_action == 'catalog' &&
+         (request.format.js? || request.format.json?)))
       return true
     elsif current_user && current_user.can_edit_service_request?(@service_request)
       return true

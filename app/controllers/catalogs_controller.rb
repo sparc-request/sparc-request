@@ -32,4 +32,10 @@ class CatalogsController < ApplicationController
     @identity = @organization.service_providers.where(is_primary_contact: true).first.try(&:identity)
     @ssr      = SubServiceRequest.where(service_request: @service_request, organization: @organization).first
   end
+
+  private
+
+  def allow_unauthenticated_catalog_access?
+    action_name.in?(%w[update_description])
+  end
 end

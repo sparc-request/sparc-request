@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         rspec_files:
-          - "spec/api spec/extensions spec/jobs spec/helpers spec/mailers spec/lib spec/models spec/views spec/controllers"
+          - "spec/api spec/extensions spec/jobs spec/helpers spec/mailers spec/lib spec/models spec/views spec/controllers spec/requests/security"
           - "spec/features/dashboard spec/features/surveyor"
           - "spec/features/proper spec/features/catalog_manager"
 

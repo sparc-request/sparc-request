@@ -86,7 +86,7 @@ en:
         title: "Fulfillment Rights"
         clinical_provider: "Clinical Provider"
         patient_registrar: "Patient Registrar"
-        time_tracking_manager: "Time Tracking Manager"
+        time_tracking_manager: "TimeClock Manager"
         add_user: "Add New Fulfillment Provider"
         user_in_table: "is already on the Fulfillment Rights Table"
       status_options:

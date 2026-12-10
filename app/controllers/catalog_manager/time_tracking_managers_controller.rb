@@ -8,10 +8,10 @@ class CatalogManager::TimeTrackingManagersController < CatalogManager::AppContro
     @fulfillment_rights = fulfillment_rights(@organization.id)
 
     if @time_tracking_manager.save
-      flash[:notice] = "Time Tracking Manager created successfully."
+      flash[:notice] = "TimeClock Manager created successfully."
     else
       @time_tracking_manager.errors.messages.each do |field, message|
-        flash[:alert] = "Error adding Time Tracking Manager: #{message.first}."
+        flash[:alert] = "Error adding TimeClock Manager: #{message.first}."
       end
     end
 
@@ -26,9 +26,9 @@ class CatalogManager::TimeTrackingManagersController < CatalogManager::AppContro
     @fulfillment_rights = fulfillment_rights(@organization.id)
 
     if @time_tracking_manager.destroy
-      flash[:notice] = "Time Tracking Manager removed successfully."
+      flash[:notice] = "TimeClock Manager removed successfully."
     else
-      flash[:alert] = "Error removing Time Tracking Manager."
+      flash[:alert] = "Error removing TimeClock Manager."
     end
 
     render 'catalog_manager/organizations/refresh_fulfillment_rights_row'

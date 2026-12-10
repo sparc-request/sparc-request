@@ -163,9 +163,13 @@ class ApplicationController < ActionController::Base
   ### Other Methods ###
   #####################
 
-  def authorization_error(msg=t('error_pages.authorization_error.error'), ref=nil)
-    error   = msg + t('error_pages.authorization_error.contact', email: Setting.get_value('contact_us_cc'))
-    error  += t('error_pages.authorization_error.reference', ref: ref) if ref
+  def authorization_error(
+    msg = t('error_pages.authorization_error.error'),
+    ref = nil,
+    contact_key: :contact
+  )
+    error  = msg + t("error_pages.authorization_error.#{contact_key}", email: Setting.get_value('contact_us_cc'))
+    error += t('error_pages.authorization_error.reference', ref: ref) if ref
 
     redirect_to authorization_error_path(error: error, format: request.format.html? ? :html : :js)
   end
@@ -253,7 +257,7 @@ class ApplicationController < ActionController::Base
   end
 
   def authorize_site_admin
-    authorization_error unless current_user.is_site_admin?
+    authorization_error(contact_key: :error_contact) unless current_user.is_site_admin?
   end
 
   def authorize_funding_admin

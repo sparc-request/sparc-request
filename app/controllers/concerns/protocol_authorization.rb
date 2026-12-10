@@ -37,7 +37,10 @@ module ProtocolAuthorization
     @permission_to_edit = @permission_to_edit.nil? ? @authorization.can_edit? : @permission_to_edit
 
     unless @permission_to_view || @admin
-      authorization_error('You are not allowed to access this protocol.')
+      authorization_error(
+        t('error_pages.authorization_error.protocol_access_denied'),
+        contact_key: :protocol_error_contact
+      )
     end
   end
 
@@ -47,7 +50,10 @@ module ProtocolAuthorization
     @permission_to_edit = @permission_to_edit.nil? ? @authorization.can_edit? : @permission_to_edit
 
     unless @permission_to_edit || @admin
-      authorization_error('You are not allowed to edit this protocol.')
+      authorization_error(
+        t('error_pages.authorization_error.protocol_edit_denied'),
+        contact_key: :protocol_error_contact
+      )
     end
   end
 
@@ -56,7 +62,10 @@ module ProtocolAuthorization
     @permission_to_edit = @permission_to_edit.nil? ? @authorization.can_edit? : @permission_to_edit
 
     unless @permission_to_edit || @admin || current_user.catalog_overlord?
-      authorization_error('You are not allowed to perform this Epic action.')
+      authorization_error(
+        t('error_pages.authorization_error.epic_action_denied'),
+        contact_key: :error_contact
+      )
     end
   end
 end

@@ -26,6 +26,6 @@
         %span.text-danger
           = t('error_pages.not_found.error')
       %h4.text-muted
-        = raw t('error_pages.help_text', email: link_to(Setting.get_value('contact_us_cc'), "mailto#{Setting.get_value('contact_us_cc')}"), phone: link_to(Setting.get_value('contact_us_phone'), "mailto#{Setting.get_value('contact_us_phone')}"))
+        = raw t('error_pages.help_text', email: link_to(Setting.get_value('contact_us_mail_to'), "mailto:#{Setting.get_value('contact_us_mail_to')}"), phone: link_to(Setting.get_value('contact_us_phone'), "tel:#{Setting.get_value('contact_us_phone')}"))
       - if current_user
         = link_to t('error_pages.dashboard_link'), dashboard_root_path, class: 'btn btn-lg btn-success mt-5'

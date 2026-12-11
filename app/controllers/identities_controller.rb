@@ -42,9 +42,9 @@ class IdentitiesController < ApplicationController
     if @identity.try(:approved) != false
       @identity.update_attribute(:approved, false)
       Notifier.account_status_change(@identity, false).deliver unless @identity.email.blank?
-      flash[:success] = t('devise.approvals.disapproved')
+      flash[:success] = t('devise.approvals.disapproved', login: @identity.email)
     else
-      flash[:alert] = t('devise.approvals.already_disapproved', login: @identity.email)
+      flash[:alert] = t('devise.approvals.already_disapproved')
     end
 
     redirect_to root_path

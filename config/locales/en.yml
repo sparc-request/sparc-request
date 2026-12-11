@@ -667,7 +667,12 @@ en:
       header: "Authorization Error"
       error: "You do not have permission perform this action."
       contact: "<br><br>If you believe this is in error, please contact <a href='mailto:%{email}'>%{email}</a> and provide the following information:"
+      error_contact: "<br><br>If you believe this is in error, please contact <a href='mailto:%{email}'>%{email}</a> and provide the action you were attempting to take."
       reference: "<br><br><span class='text-primary'>Reference Number: %{ref}</span>"
+      protocol_access_denied: "You are not allowed to access this protocol."
+      protocol_edit_denied: "You are not allowed to edit this protocol."
+      protocol_error_contact: "<br><br>If you believe this is in error, please contact <a href='mailto:%{email}'>%{email}</a> and provide the SPARC study ID and action you were attempting to take."
+      epic_action_denied: "You are not allowed to perform this Epic action." 
     not_found:
       header: "Uh, oh.  You've hit a"
       error: "Page Not Found (404)"

@@ -27,7 +27,7 @@ class Identities::OmniauthCallbacksController < Devise::OmniauthCallbacksControl
       sign_in_and_redirect(@identity, event: :authentication) #this will throw if @identity is not activated
       set_flash_message(:notice, :success, kind: "Shibboleth") if is_navigational_format?
     else
-      redirect_to new_identity_session_url(srid: params[:srid]), alert: "Unable to sign in. Please contact your administrator."
+      redirect_to new_identity_session_url(srid: params[:srid]), alert: "Unable to sign in. Please contact your administrator at #{Setting.get_value('admin_mail_to')}."
     end
   end
 
@@ -39,7 +39,7 @@ class Identities::OmniauthCallbacksController < Devise::OmniauthCallbacksControl
       sign_in_and_redirect(@identity, event: :authentication) #this will throw if @identity is not activated
       set_flash_message(:notice, :success, kind: "CAS") if is_navigational_format?
     else
-      redirect_to new_identity_session_url(srid: params[:srid]), alert: "Unable to sign in. Please contact your administrator."
+      redirect_to new_identity_session_url(srid: params[:srid]), alert: "Unable to sign in. Please contact your administrator at #{Setting.get_value('admin_mail_to')}."
     end
   end
 end

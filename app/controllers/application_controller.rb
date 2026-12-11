@@ -168,7 +168,7 @@ class ApplicationController < ActionController::Base
     ref = nil,
     contact_key: :contact
   )
-    error  = msg + t("error_pages.authorization_error.#{contact_key}", email: Setting.get_value('contact_us_cc'))
+    error  = msg + t("error_pages.authorization_error.#{contact_key}", email: Setting.get_value('contact_us_mail_to'))
     error += t('error_pages.authorization_error.reference', ref: ref) if ref
 
     redirect_to authorization_error_path(error: error, format: request.format.html? ? :html : :js)

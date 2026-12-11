@@ -87,7 +87,12 @@ class Dashboard::ProtocolsController < Dashboard::BaseController
       }
       format.csv {
         if (@existing_request.present? || @filterrific.admin_filter == 'for_all') && !@admin && !current_user.is_site_admin?
-          head :forbidden and return
+          @error = "You are not able to export the requested information."
+          render template: 'error_pages/authorization_error',
+            layout: 'application',
+            formats: [:html],
+            content_type: 'text/html',
+            status: :forbidden and return
         end
 
         @protocols = @filterrific.find.includes(:principal_investigators, :sub_service_requests).sorted(params[:sort], params[:order])

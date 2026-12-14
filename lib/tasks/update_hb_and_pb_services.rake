@@ -60,24 +60,12 @@ task :update_hb_or_pb_services => :environment do
     if pricing_map.valid?
       pricing_map.save
     else
-      errors = "Pricing map errors - #{pricing_map.errors.messages.map{ |k,v| "#{k}: #{v}"}.join(', ')}"
-      puts "#"*50
-      puts "Error importing pricing map for Service #{service.id}"
-      puts errors
+      errors = "#{pricing_map.errors.messages.map{ |k,v| "#{k}: #{v}"}.join(', ')}"
     end
 
     return errors
   end
 
-  eap_ids = []
-  charge_codes = []
-  revenue_codes = []
-  cpt_codes = []
-  is_available = []
-  service_names = []
-  pricing_maps_full = []
-  pricing_maps_federal = []
-  skipped_services = []
   puts ""
   puts "Reading in file..."
   input_file = Rails.root.join("tmp", get_file)
@@ -85,165 +73,102 @@ task :update_hb_or_pb_services => :environment do
 
   if (continue == 'y') || (continue == 'Y')
     ActiveRecord::Base.transaction do
+
+      CSV.open("tmp/updates.csv", "w") do |csv|
+        csv << ['Service ID', 'Service Exists?', 'Old EAP ID', 'New EAP ID', 'EAP Differs?',
+                'Old Charge Code', 'New Charge Code', 'Charge Code Differs?',
+                'Old Revenue Code', 'New Revenue Code', 'Revenue Code Updated?',
+                'Old CPT Code', 'New CPT Code', 'CPT Code Updated?',
+                'Old Is Available', 'New Is Available', 'Is Available Updated?',
+                'Old Service Name', 'New Service Name', 'Service Name Updated?',
+                'Pricing Map Updated?', 'Pricing Map Errors',
+                'Old Full Rate', 'New Full Rate',
+                'Old Corporate Rate', 'New Corporate Rate',
+                'Old Federal Rate', 'New Federal Rate',
+                'Import Raw Data'
+               ]
+      end 
+
       CSV.foreach(input_file, headers: true, :encoding => 'windows-1251:utf-8') do |row|
-        puts row['Service ID'].to_i
+        puts "Working on #{row['Service ID'].to_i}"
         service = Service.where(id: row['Service ID'].to_i).first
-        updated = false
+        updates = { service_id: row['Service ID'].to_i, service_exists: false,
+                    eap_id_old: nil, eap_id_new: row['EAP ID'], eap_diff: false,
+                    charge_code_old: nil, charge_code_new: row['Charge Code'], charge_code_diff: false,
+                    revenue_code_old: nil, revenue_code_new: (row['Revenue Code'].present? ? row['Revenue Code'].rjust(4, '0') : nil), revenue_code_updated: false,
+                    cpt_code_old: nil, cpt_code_new: row['CPT Code'], cpt_code_updated: false,
+                    is_available_old: nil, is_available_new: (row['Is Available'] == 'Y' ? true : false), is_available_updated: false,
+                    service_name_old: nil, service_name_new: row['Procedure Name'], service_name_updated: false,
+                    pricing_map_updated: false, pricing_map_error: nil,
+                    full_rate_old: nil, full_rate_new: row['Service Rate'],
+                    corporate_rate_old: nil, corporate_rate_new: row['Corporate Rate'],
+                    federal_rate_old: nil, federal_rate_new: row['Federal Rate'],
+                    import_data: row.to_json
+                  } 
 
         if service
 
+          updates[:service_exists] = true
+          updates[:eap_id_old] = service.eap_id
+          updates[:charge_code_old] = service.charge_code
+          updates[:revenue_code_old] = service.revenue_code
+          updates[:cpt_code_old] = service.cpt_code
+          updates[:is_available_old] = service.is_available
+          updates[:service_name_old] = service.name
+          updates[:full_rate_old] = Service.cents_to_dollars(service.current_effective_pricing_map.full_rate)
+          updates[:corporate_rate_old] = Service.cents_to_dollars(service.current_effective_pricing_map.corporate_rate)
+          updates[:federal_rate_old] = Service.cents_to_dollars(service.current_effective_pricing_map.federal_rate)
+
           # add to log if EAP ID or Charge Code changes
           if row['EAP ID'].present? && (service.eap_id != row['EAP ID'])
-            eap_ids << [service.id, row['EAP ID']]
+            updates[:eap_diff] = true
           end
           
           if row['Charge Code'].present? && (service.charge_code != row['Charge Code'])
-            charge_codes << [service.id, row['Charge Code']]
+            updates[:charge_code_diff] = true
           end
 
           if row['Revenue Code'].present? && (service.revenue_code != row['Revenue Code'].rjust(4, '0'))
-            revenue_codes << [service.id, service.revenue_code]
-            puts "Altering the revenue code of service with an id of #{service.id} from #{service.revenue_code} to #{row['Revenue Code']}"
+            updates[:revenue_code_updated] = true
             service.revenue_code = row['Revenue Code'].rjust(4, '0')
-            updated = true
           end
 
-          unless service.cpt_code == row['CPT Code']
-            cpt_codes << [service.id, service.cpt_code]
-            puts "Altering the CPT code of service with an id of #{service.id} from #{service.cpt_code} to #{row['CPT Code']}"
+          if service.cpt_code != row['CPT Code']
+            updates[:cpt_code_updated] = true
             service.cpt_code = row['CPT Code'] == 'NULL' ? nil : row['CPT Code']
-            updated = true
           end
 
-          service_is_available = service.is_available
           row_is_available = (row['Is Available'] == 'Y' ? true : false)
-          unless service_is_available == row_is_available
-            is_available << [service.id, service_is_available]
-            puts "Altering the service's is_available status with an id of #{service.id} from #{service_is_available} to #{row_is_available}"
+          if service.is_available != row_is_available
+            updates[:is_available_updated] = true
             service.is_available = row_is_available
-            updated = true
           end
 
-          unless service.name == row['Procedure Name']
-            service_names << [service.id, service.name]
-            puts "Altering the name of service with an id of #{service.id} from #{service.name} to #{row['Procedure Name']}"
+          if service.name != row['Procedure Name']
+            updates[:service_name_updated] = true
             service.name = row['Procedure Name']
-            updated = true
           end
 
-          if (service.current_effective_pricing_map.full_rate != (row['Service Rate'].to_f * 100))
-            puts "Altering service #{service.id} cost based off full rate change from a rate of #{service.current_effective_pricing_map.full_rate} to #{row['Service Rate'].to_f * 100}"
-         
-            old_rate = service.current_effective_pricing_map.full_rate
-            pm_errors = update_service_pricing(service, row)
-
-            if pm_errors
-              skipped_services << [service.id, pm_errors]
-            else
-              pricing_maps_full << [service.id, old_rate] 
-              updated = true
-            end
-          elsif (service.current_effective_pricing_map.federal_rate != (row['Federal Rate'].to_f * 100))
-            puts "Altering service #{service.id} cost based off federal rate change from a rate of #{service.current_effective_pricing_map.federal_rate} to #{row['Federal Rate'].to_f * 100}"
+          # update pricing map regardless of changes, we want a new map with the new date
             
-            old_rate = service.current_effective_pricing_map.federal_rate
-            pm_errors = update_service_pricing(service, row)
+          pricing_map_errors = update_service_pricing(service, row)
 
-            if pm_errors
-              skipped_services << [service.id, pm_errors]
-            else
-              pricing_maps_federal << [service.id, old_rate] 
-              updated = true
-            end
-          end
-
-          if updated
-            service.audit_comment = 'updated by script'
+          if pricing_map_errors
+            updates[:pricing_map_error] = pricing_map_errors
           else
-            error_note = "No changes to Service #{service.id}"
-            puts "No changes to Service #{service.id}"
-            skipped_services << [service.id, error_note]
+            updates[:pricing_map_updated] = true
           end
 
+          service.audit_comment = 'updated by script'
           service.save
         else
-          not_found_error = "Service (#{row.to_csv}) not found."
-          puts not_found_error
-          skipped_services << [row['Service ID'], not_found_error]
+          updates[:service_exists] = false
         end
-      end
-    end
 
-    puts "Writing tmp/altered_service_report.csv"
-
-    CSV.open("tmp/altered_service_report.csv", "w+") do |csv|
-      csv << ['Service Name', 'Service Id', 'EAP ID', 'Column Changed', 'New Attribute', 'Old Attribute', 'Error']
-
-      unless eap_ids.empty?
-        eap_ids.each do |id_and_code|
-          service = Service.find(id_and_code[0])
-          csv << [service.name, id_and_code[0], service.eap_id, 'EAP ID', id_and_code[1], service.eap_id, 'CHANGED BUT NOT UPDATED']
-        end
-      end
-      
-      unless charge_codes.empty?
-        charge_codes.each do |id_and_code|
-          service = Service.find(id_and_code[0])
-          csv << [service.name, id_and_code[0], service.eap_id, 'Charge Code', id_and_code[1], service.charge_code, 'CHANGED BUT NOT UPDATED']
-        end
-      end
-
-      unless revenue_codes.empty?
-        revenue_codes.each do |id_and_code|
-          service = Service.find(id_and_code[0])
-          csv << [service.name, id_and_code[0], service.eap_id, 'Revenue Code', service.revenue_code, id_and_code[1], nil]
-        end
-      end
-
-      unless cpt_codes.empty?
-        cpt_codes.each do |id_and_code|
-          service = Service.find(id_and_code[0])
-          csv << [service.name, id_and_code[0], service.eap_id, 'Cpt Code', service.cpt_code, id_and_code[1], nil]
-        end
-      end
-
-      unless is_available.empty?
-        is_available.each do |id_and_code|
-          service = Service.find(id_and_code[0])
-          csv << [service.name, id_and_code[0], service.eap_id, 'Is Available', service.is_available, id_and_code[1], nil]
-        end
-      end
-
-      unless service_names.empty?
-        service_names.each do |id_and_name|
-          service = Service.find(id_and_name[0])
-          csv << [service.name, id_and_name[0], service.eap_id, 'Procedure Name', service.name, id_and_name[1], nil]
-        end
-      end
-
-      unless pricing_maps_full.empty?
-        pricing_maps_full.each do |id_and_rate|
-          service = Service.find(id_and_rate[0])
-          csv << [service.name, id_and_rate[0], service.eap_id, 'Pricing Map - Full Rate Change', service.current_effective_pricing_map.full_rate, id_and_rate[1], nil]
-        end
-      end
-      
-      unless pricing_maps_federal.empty?
-        pricing_maps_federal.each do |id_and_rate|
-          service = Service.find(id_and_rate[0])
-          csv << [service.name, id_and_rate[0], service.eap_id, 'Pricing Map - Federal Rate Change', service.current_effective_pricing_map.federal_rate, id_and_rate[1], nil]
-        end
-      end
-
-      unless skipped_services.empty?
-        skipped_services.each do |id_and_error|
-          begin
-            service = Service.find(id_and_error[0])
-            csv << [service.name, id_and_error[0], service.eap_id, nil, nil, nil, id_and_error[1]]
-          rescue ActiveRecord::RecordNotFound
-            csv << [nil, id_and_error[0], nil, nil, nil, nil, id_and_error[1]]
-          end
-        end
+        # write to the updates file in real time
+        CSV.open("tmp/updates.csv", "a") do |csv|
+          csv << updates.values
+        end 
       end
     end
   else

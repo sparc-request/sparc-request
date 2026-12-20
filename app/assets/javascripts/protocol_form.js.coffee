@@ -356,30 +356,18 @@ resetRmidFields = () ->
   $('#irbRecords .irb-record').remove()
 
 
-fundingSource             = ""
-fundingStartDate          = ""
-
 toggleFundingSource = (val) ->
   if val == ''
     $('#fundingSourceContainer').removeClass('d-none')
     $('#protocol_funding_source').attr('disabled', true).selectpicker('val', '').selectpicker('refresh')
     $('#protocol_funding_start_date').prop('readonly', true).datetimepicker('clear')
   else
-    if val == 'pending_funding'
-      fundingSource     = $('#protocol_funding_source').val()
-      fundingStartDate  = $('#protocol_funding_start_date').val()
+    if val == 'pending_funding' || val == 'funded'
+      # Pending and funded share the same funding source and start date fields,
+      # so leave whatever is already chosen in place.
+      fundingSource = $('#protocol_funding_source').val()
       $('#fundingSourceContainer').removeClass('d-none')
-      $('#fundingRfaContainer').removeClass('d-none')
-      $('#protocol_funding_source').selectpicker('val', fundingSource)
-      $('#protocol_funding_start_date').val(fundingStartDate)
-
-      toggleFederalFields(fundingSource)
-      toggleFundingSourceOther(fundingSource)
-    else if val == 'funded'
-      $('#fundingSourceContainer').removeClass('d-none')
-      $('#protocol_funding_source').selectpicker('val', fundingSource)
-      $('#protocol_funding_start_date').val(fundingStartDate)
-      $('#fundingRfaContainer').addClass('d-none')
+      $('#fundingRfaContainer').toggleClass('d-none', val == 'funded')
 
       toggleFederalFields(fundingSource)
       toggleFundingSourceOther(fundingSource)

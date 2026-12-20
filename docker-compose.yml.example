@@ -36,6 +36,19 @@ services:
     networks:
       - sparc_network
 
+  # Headless Firefox for JS feature specs. Only starts when asked for:
+  #   docker compose --profile test up -d selenium
+  # Watch a spec run at http://localhost:7900 (password: secret).
+  selenium:
+    image: selenium/standalone-firefox:4.27.0
+    profiles: ["test"]
+    shm_size: 2gb
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+    networks:
+      - sparc_network
+
 volumes:
   sparc_db_data:
 

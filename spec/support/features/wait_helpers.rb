@@ -54,5 +54,5 @@ module Features
 end
 
 RSpec.configure do |config|
-  config.include Features::WaitHelpers, type: :feature
+  config.include Features::WaitHelpers, type: :system
 end

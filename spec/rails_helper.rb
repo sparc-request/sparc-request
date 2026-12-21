@@ -37,9 +37,6 @@ RSpec.configure do |config|
     config.include ::Rails::Controller::Testing::TemplateAssertions, :type => type
     config.include ::Rails::Controller::Testing::Integration, :type => type
   end
-  config.include ::Rails::Controller::Testing::TestProcess, js: true
-  config.include ::Rails::Controller::Testing::TemplateAssertions, js: true
-  config.include ::Rails::Controller::Testing::Integration, js: true
 
   # TODO mark spec types explicitly
   config.infer_spec_type_from_file_location!

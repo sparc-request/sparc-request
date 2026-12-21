@@ -18,29 +18,13 @@
 # INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR~
 # TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.~
 
-require 'selenium/webdriver'
-
 Capybara.disable_animation = true
 
 Capybara.default_max_wait_time = 5
 
-Capybara.register_driver :firefox_headless do |app|
-  options = ::Selenium::WebDriver::Firefox::Options.new
-
-  if ENV['MOZ_HEADLESS']
-    options.args << '--headless'
-  end
-
-  if ENV['SELENIUM_REMOTE_URL']
-    # Firefox runs in the selenium container (see docker-compose.yml), so it
-    # has to reach this container's test server over the Docker network.
-    Capybara::Selenium::Driver.new(app, browser: :remote, url: ENV['SELENIUM_REMOTE_URL'], options: options)
-  else
-    Capybara::Selenium::Driver.new(app, browser: :firefox, options: options)
-  end
-end
-
 if ENV['SELENIUM_REMOTE_URL']
+  # Firefox runs in the selenium container (see docker-compose.yml), so it
+  # has to reach this container's test server over the Docker network.
   Capybara.server_host = '0.0.0.0'
   Capybara.server_port = ENV.fetch('CAPYBARA_SERVER_PORT', 3010).to_i
   # Use this container's IP, not its compose name: Ruby's URI parser rejects
@@ -49,4 +33,14 @@ if ENV['SELENIUM_REMOTE_URL']
   Capybara.app_host    = "http://#{ENV.fetch('CAPYBARA_APP_HOST') { IPSocket.getaddress(Socket.gethostname) }}:#{Capybara.server_port}"
 end
 
-Capybara.javascript_driver = :firefox_headless
+RSpec.configure do |config|
+  config.before(:each, type: :system) do
+    browser = ENV['MOZ_HEADLESS'] ? :headless_firefox : :firefox
+
+    if ENV['SELENIUM_REMOTE_URL']
+      driven_by :selenium, using: browser, options: { browser: :remote, url: ENV['SELENIUM_REMOTE_URL'] }
+    else
+      driven_by :selenium, using: browser
+    end
+  end
+end

@@ -43,7 +43,10 @@ end
 if ENV['SELENIUM_REMOTE_URL']
   Capybara.server_host = '0.0.0.0'
   Capybara.server_port = ENV.fetch('CAPYBARA_SERVER_PORT', 3010).to_i
-  Capybara.app_host    = "http://#{ENV.fetch('CAPYBARA_APP_HOST', 'sparc_web')}:#{Capybara.server_port}"
+  # Use this container's IP, not its compose name: Ruby's URI parser rejects
+  # hostnames with underscores (sparc_web), which breaks referrer-based checks
+  # like ApplicationHelper#in_dashboard?.
+  Capybara.app_host    = "http://#{ENV.fetch('CAPYBARA_APP_HOST') { IPSocket.getaddress(Socket.gethostname) }}:#{Capybara.server_port}"
 end
 
 Capybara.javascript_driver = :firefox_headless

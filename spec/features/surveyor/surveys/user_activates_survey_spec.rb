@@ -47,6 +47,9 @@ RSpec.describe 'User activates a survey', js: true do
 
     context 'and changes their mind and clicks disable' do
       before :each do
+        # Activating refreshes the table via a rails-ujs request, which
+        # wait_for_javascript_to_finish can't see, so wait for the new row.
+        expect(page).to have_selector("#surveyActions#{@survey.id} + .dropdown-menu .dropdown-item", text: /Disable/, visible: :all)
         bootstrap_dropdown("#surveyActions#{@survey.id}", /Disable/)
         wait_for_javascript_to_finish
       end
@@ -80,6 +83,9 @@ RSpec.describe 'User activates a survey', js: true do
 
     context 'and changes their mind and clicks disable' do
       before :each do
+        # Activating refreshes the table via a rails-ujs request, which
+        # wait_for_javascript_to_finish can't see, so wait for the new row.
+        expect(page).to have_selector("#surveyActions#{@form.id} + .dropdown-menu .dropdown-item", text: /Disable/, visible: :all)
         bootstrap_dropdown("#surveyActions#{@form.id}", /Disable/)
         wait_for_javascript_to_finish
       end

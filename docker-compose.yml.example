@@ -43,6 +43,9 @@ services:
     image: selenium/standalone-firefox:4.27.0
     profiles: ["test"]
     shm_size: 2gb
+    environment:
+      # Match the app, or date checks in the browser drift near midnight UTC.
+      TZ: America/New_York
     ports:
       - "4444:4444"
       - "7900:7900"

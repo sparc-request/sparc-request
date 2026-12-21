@@ -23,6 +23,14 @@ require "rails_helper"
 RSpec.describe ArmCopier, type: :model do
 	describe '#call' do
     let(:protocol)   { create(:protocol_without_validations) }
+    # A per-patient-per-visit line item, so each new arm builds real visits.
+    let!(:line_item) do
+      org     = create(:organization, :process_ssrs)
+      service = create(:service, organization: org, one_time_fee: false)
+      sr      = create(:service_request_without_validations, protocol: protocol)
+      ssr     = create(:sub_service_request, service_request: sr, organization: org)
+      create(:line_item, service_request: sr, sub_service_request: ssr, service: service)
+    end
     let(:copied_arm) { create(:arm, protocol: protocol, visit_count: 3, subject_count: 5) }
     let(:new_arm)    { create(:arm, protocol: protocol, visit_count: 1, subject_count: 1) }
 
@@ -35,8 +43,7 @@ RSpec.describe ArmCopier, type: :model do
     end
 
     it 'copies over visit info (quantity types, etc) to the new visits' do
-    	Visit.create(quantity: 1, research_billing_qty: 1, visit_group_id: copied_arm.visit_groups.first.id)
-    	Visit.create(quantity: 0, research_billing_qty: 0, visit_group_id: new_arm.visit_groups.first.id)
+    	copied_arm.visit_groups.first.visits.first.update(quantity: 1, research_billing_qty: 1)
     	expect { ArmCopier.call(new_arm, copied_arm) }.to change { new_arm.visit_groups.first.visits.first.research_billing_qty}.from(0).to(1)
     end
   end

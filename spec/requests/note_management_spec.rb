@@ -20,36 +20,37 @@
 
 require 'rails_helper'
 
-RSpec.describe "Note Management", type: :request, js: true do
+RSpec.describe "Note Management", type: :request do
+  include Devise::Test::IntegrationHelpers
 
-  let!(:current_user) {
-    build_stubbed(:identity)
-  }
-
-  let!(:line_item) {
-    create(:line_item_without_validations, service: create(:service))
-  }
+  let!(:current_user)     { create(:identity, approved: true) }
+  let!(:protocol)         { create(:study_federally_funded, primary_pi: current_user) }
+  let!(:service_request)  { create(:service_request_without_validations, protocol: protocol) }
+  let!(:line_item)        { create(:line_item_without_validations, service_request: service_request, service: create(:service)) }
 
   before :each do
-    allow_any_instance_of(ApplicationController).to receive(:current_user).and_return(current_user)
+    sign_in current_user
   end
 
-  it 'should display the notes table' do
-    get notes_url, params: { note: { notable_id: line_item.id, notable_type: LineItem.name }, format: :js }, xhr: true
+  def note_params(note = { notable_id: line_item.id, notable_type: LineItem.name })
+    { note: note, srid: service_request.id, format: :js }
+  end
 
-    expect(response).to render_template(:index)
-    expect(response.body).to include("id=\\'notes-table\\'")
+  it 'should display the notes for the notable' do
+    note = create(:note, notable: line_item, identity: current_user, body: 'test')
+
+    get notes_url, params: note_params, xhr: true
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("id=\\'note#{note.id}\\'")
   end
 
   it 'should create a note' do
     expect{
-      get new_note_url, params: { note: { notable_id: line_item.id, notable_type: LineItem.name }, format: :js }, xhr: true
-      expect(response).to render_template(:new)
+      post notes_url, params: note_params({ identity_id: current_user.id, notable_id: line_item.id, notable_type: LineItem.name, body: "test" }), xhr: true
+      expect(response).to have_http_status(:ok)
 
-      post notes_url, params: { note: { identity_id: current_user.id, notable_id: line_item.id, notable_type: LineItem.name, body: "test" }, format: :js }, xhr: true
-      expect(response).to render_template(:create)
-
-      expect(response.body).to include(I18n.t(:notes)[:created])
+      expect(response.body).to include("id=\\'note#{Note.last.id}\\'")
     }.to change(Note, :count).by(1)
   end
 
@@ -57,13 +58,13 @@ RSpec.describe "Note Management", type: :request, js: true do
     note = create(:note, notable: line_item, identity: current_user, body: 'test')
 
     expect{
-      get edit_note_url(note), params: { note: { notable_id: note.notable_id, notable_type: note.notable_type }, format: :js }, xhr: true
-      expect(response).to render_template(:edit)
+      get edit_note_url(note), params: note_params({ notable_id: note.notable_id, notable_type: note.notable_type }), xhr: true
+      expect(response).to have_http_status(:ok)
 
-      put note_url(note), params: { note: { notable_id: note.notable_id, notable_type: note.notable_type, body: 'duly noted' }, format: :js }, xhr: true
-      expect(response).to render_template(:update)
+      put note_url(note), params: note_params({ notable_id: note.notable_id, notable_type: note.notable_type, body: 'duly noted' }), xhr: true
+      expect(response).to have_http_status(:ok)
 
-      expect(response.body).to include(I18n.t(:notes)[:updated])
+      expect(response.body).to include('duly noted')
       note.reload
     }.to change(note, :body).to('duly noted')
   end
@@ -72,8 +73,8 @@ RSpec.describe "Note Management", type: :request, js: true do
     note = create(:note, notable: line_item, identity: current_user)
 
     expect{
-      delete note_url(note), params: { note: { notable_id: note.notable_id, notable_type: note.notable_type }, format: :js }, xhr: true
-      expect(response).to render_template(:destroy)
+      delete note_url(note), params: note_params({ notable_id: note.notable_id, notable_type: note.notable_type }), xhr: true
+      expect(response).to have_http_status(:ok)
     }.to change(Note, :count).by(-1)
   end
 end

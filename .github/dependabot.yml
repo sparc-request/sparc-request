@@ -24,6 +24,3 @@ updates:
   - dependency-name: nokogiri
     versions:
     - 1.11.0
-  - dependency-name: webdrivers
-    versions:
-    - 4.5.0

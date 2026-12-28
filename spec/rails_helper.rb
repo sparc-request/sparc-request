@@ -32,7 +32,7 @@ RSpec.configure do |config|
 
   # Manually including ::Rails::Controller::Testing::*
   # until we upgrade RSpec to 3.5.0
-  [:controller, :view].each do |type|
+  [:controller, :view, :request].each do |type|
     config.include ::Rails::Controller::Testing::TestProcess, :type => type
     config.include ::Rails::Controller::Testing::TemplateAssertions, :type => type
     config.include ::Rails::Controller::Testing::Integration, :type => type

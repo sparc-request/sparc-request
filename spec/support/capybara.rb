@@ -31,7 +31,22 @@ Capybara.register_driver :firefox_headless do |app|
     options.args << '--headless'
   end
 
-  Capybara::Selenium::Driver.new(app, browser: :firefox, options: options)
+  if ENV['SELENIUM_REMOTE_URL']
+    # Firefox runs in the selenium container (see docker-compose.yml), so it
+    # has to reach this container's test server over the Docker network.
+    Capybara::Selenium::Driver.new(app, browser: :remote, url: ENV['SELENIUM_REMOTE_URL'], options: options)
+  else
+    Capybara::Selenium::Driver.new(app, browser: :firefox, options: options)
+  end
+end
+
+if ENV['SELENIUM_REMOTE_URL']
+  Capybara.server_host = '0.0.0.0'
+  Capybara.server_port = ENV.fetch('CAPYBARA_SERVER_PORT', 3010).to_i
+  # Use this container's IP, not its compose name: Ruby's URI parser rejects
+  # hostnames with underscores (sparc_web), which breaks referrer-based checks
+  # like ApplicationHelper#in_dashboard?.
+  Capybara.app_host    = "http://#{ENV.fetch('CAPYBARA_APP_HOST') { IPSocket.getaddress(Socket.gethostname) }}:#{Capybara.server_port}"
 end
 
 Capybara.javascript_driver = :firefox_headless

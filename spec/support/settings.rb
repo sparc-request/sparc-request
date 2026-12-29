@@ -56,6 +56,9 @@ def stub_config(key, value)
   end
 
   after :each do
+    # Group after hooks run before Capybara's own reset, so a JS page could
+    # still be sending requests. Reset first so none see the restored value.
+    Capybara.reset_sessions!
     setting.update_attribute(:value, default_value)
   end
 end

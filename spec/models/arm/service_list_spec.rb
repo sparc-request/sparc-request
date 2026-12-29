@@ -40,17 +40,24 @@ RSpec.describe Arm, type: :model do
       @s3   = create(:service, organization: @org3, one_time_fee: false)
       @s4   = create(:service, organization: @org5, one_time_fee: false)
 
-      p     = create(:protocol_without_validations)
-      @sr   = create(:service_request_without_validations, protocol: p)
+      @protocol = create(:protocol_without_validations)
+      @sr   = create(:service_request_without_validations, protocol: @protocol)
       
       @li1  = create(:line_item, service: @s1, service_request: @sr)
       @li2  = create(:line_item, service: @s2, service_request: @sr)
       @li3  = create(:line_item, service: @s3, service_request: @sr)
       @li4  = create(:line_item, service: @s4, service_request: @sr)
 
-      @arm  = create(:arm, protocol: p, service_request: @sr)
+      @arm  = create(:arm, protocol: @protocol, service_request: @sr)
 
       @service_list = @arm.reload.service_list
+    end
+
+    # before(:all) data is created outside the per-example transaction.
+    after(:all) do
+      @protocol.destroy
+      [@s1, @s2, @s3, @s4].each(&:destroy)
+      [@org4, @org5, @org2, @org1, @org3].each(&:destroy)
     end
 
     context 'non-one time fee Service does not have a SSRS Organization as a parent' do

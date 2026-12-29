@@ -47,12 +47,15 @@ RSpec.describe 'User wants to make a new Study with IRB Records', js: true do
     fill_in 'irb_record_pro_number', with: '1111111111'
     click_button I18n.t('actions.submit')
     wait_for_javascript_to_finish
+    # The form submits via rails-ujs, which wait_for_javascript_to_finish can't see.
+    expect(page).to have_selector('#irbRecords .irb-record', count: 1)
     page.execute_script("document.getElementById('newIrbRecord').click()")
     sleep 0.5
 
     fill_in 'irb_record_pro_number', with: '2222222222'
     click_button I18n.t('actions.submit')
     wait_for_javascript_to_finish
+    expect(page).to have_selector('#irbRecords .irb-record', count: 2)
 
     expect(page).to have_selector('.delete-irb[disabled=disabled]')
 

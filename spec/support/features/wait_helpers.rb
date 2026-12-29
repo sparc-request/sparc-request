@@ -24,10 +24,22 @@ module Features
       Selenium::WebDriver::Wait.new(timeout: Capybara.default_max_wait_time).until{ current_path == path }
     end
 
+    # Waits until the page has no requests in flight, and has stayed that way
+    # briefly (to catch requests started from a short setTimeout). See
+    # Features::PendingRequestsMiddleware for how requests are counted.
     def wait_for_javascript_to_finish(seconds=Capybara.default_max_wait_time)
-      Timeout.timeout(Capybara.default_max_wait_time) do
-        loop until jquery_defined?
-        loop until finished_all_ajax_requests?
+      Timeout.timeout(seconds) do
+        sleep 0.05 until jquery_defined?
+
+        idle_checks = 0
+        until idle_checks >= 2
+          if finished_all_ajax_requests?
+            idle_checks += 1
+          else
+            idle_checks = 0
+          end
+          sleep 0.05
+        end
       end
     end
 
@@ -36,7 +48,7 @@ module Features
     end
 
     def finished_all_ajax_requests?
-      page.evaluate_script('jQuery.active') == 0
+      page.evaluate_script('(window.__pendingRequests || 0) === 0 && jQuery.active === 0')
     end
   end
 end

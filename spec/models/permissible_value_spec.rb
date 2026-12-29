@@ -57,7 +57,12 @@ RSpec.describe PermissibleValue, type: :model do
       @pv1 = create(:permissible_value, key: 'key1', category: 'first', default: true)
       @pv2 = create(:permissible_value, key: 'key2', category: 'first', default: true)
       @pv3 = create(:permissible_value, key: 'key3', category: 'first', default: false)
-             create(:permissible_value, key: 'key4', category: 'second', default: true)
+      @pv4 = create(:permissible_value, key: 'key4', category: 'second', default: true)
+    end
+
+    # before(:all) data is created outside the per-example transaction.
+    after :all do
+      [@pv1, @pv2, @pv3, @pv4].each(&:destroy)
     end
 
     it 'should return an array of keys if default is nil' do

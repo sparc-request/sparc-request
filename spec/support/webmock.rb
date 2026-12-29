@@ -20,7 +20,7 @@
 
 WebMock.disable_net_connect!({
   allow_localhost: true,
-  allow: ['chromedriver.storage.googleapis.com', %r{github}]
+  allow: ['chromedriver.storage.googleapis.com', %r{github}, ENV['SELENIUM_REMOTE_URL'] && URI(ENV['SELENIUM_REMOTE_URL']).host].compact
   })
 
 RSpec.configure do |config|

@@ -120,7 +120,7 @@ group :development, :test do
   gem 'parallel_tests' # Check usage
   gem 'pdf-inspector', require: false
   gem 'pry'
-  gem 'rails-controller-testing', require: false # Consider removing and cleaning up controller specs
+  gem 'rails-controller-testing' # Consider removing and cleaning up controller specs
   gem 'rails-erd' # Check usage
   gem 'rspec-activemodel-mocks' # Check usage
   gem 'rspec-collection_matchers'

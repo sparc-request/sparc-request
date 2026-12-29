@@ -29,8 +29,6 @@ module Features
     # Features::PendingRequestsMiddleware for how requests are counted.
     def wait_for_javascript_to_finish(seconds=Capybara.default_max_wait_time)
       Timeout.timeout(seconds) do
-        sleep 0.05 until jquery_defined?
-
         idle_checks = 0
         until idle_checks >= 2
           if finished_all_ajax_requests?
@@ -43,12 +41,10 @@ module Features
       end
     end
 
-    def jquery_defined?
-      page.evaluate_script(%Q{typeof jQuery !== 'undefined'}) && page.evaluate_script(%Q{typeof $ !== 'undefined'}) && page.evaluate_script(%Q{window.jQuery != undefined})
-    end
-
+    # Checks for jQuery every time, because a redirect can swap in a new page
+    # that hasn't loaded it yet.
     def finished_all_ajax_requests?
-      page.evaluate_script('(window.__pendingRequests || 0) === 0 && jQuery.active === 0')
+      page.evaluate_script("typeof jQuery !== 'undefined' && typeof $ !== 'undefined' && (window.__pendingRequests || 0) === 0 && jQuery.active === 0")
     end
   end
 end

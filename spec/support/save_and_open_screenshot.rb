@@ -26,5 +26,5 @@ module SaveAndOpenScreenshot
 end
 
 RSpec.configure do |config|
-  config.include SaveAndOpenScreenshot, type: :feature
+  config.include SaveAndOpenScreenshot, type: :system
 end

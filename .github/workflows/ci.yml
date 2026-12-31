@@ -16,8 +16,8 @@ jobs:
       matrix:
         rspec_files:
           - "spec/api spec/extensions spec/jobs spec/helpers spec/mailers spec/lib spec/models spec/views spec/controllers spec/requests spec/routing spec/services"
-          - "spec/features/dashboard spec/features/surveyor spec/features/*_spec.rb"
-          - "spec/features/proper spec/features/catalog_manager"
+          - "spec/system/dashboard spec/system/surveyor spec/system/*_spec.rb"
+          - "spec/system/proper spec/system/catalog_manager"
 
     services:
       mysql:
@@ -133,3 +133,11 @@ jobs:
         working-directory: ./sparc-request
         run: |
           bundle exec rspec ${{ matrix.rspec_files }}
+
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots-${{ strategy.job-index }}
+          path: sparc-request/tmp/capybara
+          if-no-files-found: ignore

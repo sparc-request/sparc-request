@@ -44,5 +44,5 @@ module Features
 end
 
 RSpec.configure do |config|
-  config.include Features::PageHelpers, type: :feature
+  config.include Features::PageHelpers, type: :system
 end

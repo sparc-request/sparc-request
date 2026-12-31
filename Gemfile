@@ -114,22 +114,23 @@ end
 
 group :development, :test do
   gem 'byebug'
+  gem 'capybara'
   gem 'email_spec' # Check usage
   gem 'factory_bot_rails'
   gem 'parallel_tests' # Check usage
   gem 'pdf-inspector', require: false
   gem 'pry'
-  gem 'rails-controller-testing', require: false # Consider removing and cleaning up controller specs
+  gem 'rails-controller-testing' # Consider removing and cleaning up controller specs
   gem 'rails-erd' # Check usage
   gem 'rspec-activemodel-mocks' # Check usage
   gem 'rspec-collection_matchers'
   gem 'rspec-html-matchers' # Consider removing and using `have_selector` matchers
-  gem 'rspec-rails'
+  gem 'rspec-rails', '~> 7.0'
+  gem 'selenium-webdriver'
   gem 'shoulda-callback-matchers'
   gem 'shoulda-matchers', require: false
   gem 'simplecov', require: false # Check usage
   gem 'site_prism'
-  gem 'webdrivers', '~> 5.2'
   gem 'webmock'
   gem 'rspec-retry'
 end

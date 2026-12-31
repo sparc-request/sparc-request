@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe "/additional_funding_sources", type: :request, js: true do
+RSpec.describe "/additional_funding_sources", type: :request do
 
   let!(:protocol) { create(:protocol_without_validations) }
 

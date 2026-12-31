@@ -240,7 +240,7 @@ module CapybaraSupport
     end
   end
 
-  # Following two methods used for adding and deleting catalog managers, service providers, etc. in spec/features/catalog_manger/shared_spec.rb
+  # Following two methods used for adding and deleting catalog managers, service providers, etc. in spec/system/catalog_manager specs
   def add_first_identity_to_organization(field)
     sleep 3
     fill_in "#{field}", with: "bjk7"

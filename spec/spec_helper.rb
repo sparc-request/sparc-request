@@ -18,7 +18,6 @@
 # INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR~
 # TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.~
 
-require 'webdrivers'
 require 'webmock/rspec'
 require 'simplecov'
 require 'shoulda-matchers'
@@ -136,10 +135,6 @@ RSpec.configure do |config|
 
 end
 
-Capybara.register_driver :webkit do |app|
-  driver = Capybara::Webkit::Driver.new(app, { set_skip_image_loading: true })
-  driver
-end
 
 Shoulda::Matchers.configure do |config|
   config.integrate do |with|
